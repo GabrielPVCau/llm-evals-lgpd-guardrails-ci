@@ -31,6 +31,16 @@ def test_lgpd_masking_cpf_email_phone_rg() -> None:
     assert {f.pii_type for f in result.findings} == {"CPF", "RG", "EMAIL", "PHONE"}
 
 
+def test_unformatted_cpf_mod11_vs_phone() -> None:
+    cpf_result = mask_pii("CPF sem pontuacao: 52998224725.")
+    assert cpf_result.sanitized_text == "CPF sem pontuacao: [CPF_REDACTED]."
+    assert [f.pii_type for f in cpf_result.findings] == ["CPF"]
+
+    phone_result = mask_pii("Contato: 11987654321.")
+    assert phone_result.sanitized_text == "Contato: [PHONE_REDACTED]."
+    assert [f.pii_type for f in phone_result.findings] == ["PHONE"]
+
+
 def test_eval_response_rejects_unmasked_pii() -> None:
     with pytest.raises(ValueError, match="LGPD guardrail violation"):
         validate_eval_response(
